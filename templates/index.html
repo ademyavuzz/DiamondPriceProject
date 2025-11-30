@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diamond Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result-box.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            display: block;
+        }
+
+        .result-box.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #eb3349;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 25px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💎</h1>
+        <h1>Diamond Price Predictor</h1>
+        <p class="subtitle">Enter diamond specifications to predict its price</p>
+
+        <form id="diamondForm">
+            <div class="form-group">
+                <label for="carat">Carat Weight *</label>
+                <input type="number" id="carat" name="carat" step="0.01" min="0.01" required>
+                <span class="error-message" id="carat-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cut">Cut *</label>
+                    <select id="cut" name="cut" required>
+                        <option value="">Select cut</option>
+                        <option value="Fair">Fair</option>
+                        <option value="Good">Good</option>
+                        <option value="Very Good">Very Good</option>
+                        <option value="Premium">Premium</option>
+                        <option value="Ideal">Ideal</option>
+                    </select>
+                    <span class="error-message" id="cut-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="color">Color *</label>
+                    <select id="color" name="color" required>
+                        <option value="">Select color</option>
+                        <option value="D">D (Best)</option>
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                        <option value="G">G</option>
+                        <option value="H">H</option>
+                        <option value="I">I</option>
+                        <option value="J">J</option>
+                    </select>
+                    <span class="error-message" id="color-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="clarity">Clarity *</label>
+                <select id="clarity" name="clarity" required>
+                    <option value="">Select clarity</option>
+                    <option value="FL">FL (Flawless)</option>
+                    <option value="IF">IF (Internally Flawless)</option>
+                    <option value="VVS1">VVS1</option>
+                    <option value="VVS2">VVS2</option>
+                    <option value="VS1">VS1</option>
+                    <option value="VS2">VS2</option>
+                    <option value="SI1">SI1</option>
+                    <option value="SI2">SI2</option>
+                    <option value="I1">I1</option>
+                    <option value="I2">I2</option>
+                    <option value="I3">I3</option>
+                </select>
+                <span class="error-message" id="clarity-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="depth">Depth (%) *</label>
+                    <input type="number" id="depth" name="depth" step="0.1" min="0" required>
+                    <span class="error-message" id="depth-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="table">Table (%) *</label>
+                    <input type="number" id="table" name="table" step="0.1" min="0" required>
+                    <span class="error-message" id="table-error"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="x">Length (x) mm *</label>
+                    <input type="number" id="x" name="x" step="0.01" min="0" required>
+                    <span class="error-message" id="x-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="y">Width (y) mm *</label>
+                    <input type="number" id="y" name="y" step="0.01" min="0" required>
+                    <span class="error-message" id="y-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="z">Height (z) mm *</label>
+                <input type="number" id="z" name="z" step="0.01" min="0" required>
+                <span class="error-message" id="z-error"></span>
+            </div>
+
+            <button type="submit" id="submitBtn">Predict Price</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Predicting price...</p>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-value" id="resultValue"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('diamondForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const resultBox = document.getElementById('resultBox');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultValue = document.getElementById('resultValue');
+
+        // Clear error messages
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.remove('show');
+                el.textContent = '';
+            });
+        }
+
+        // Show error for a specific field
+        function showError(fieldId, message) {
+            const errorEl = document.getElementById(fieldId + '-error');
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.classList.add('show');
+            }
+        }
+
+        // Validate form inputs
+        function validateForm() {
+            clearErrors();
+            let isValid = true;
+
+            const carat = parseFloat(document.getElementById('carat').value);
+            if (isNaN(carat) || carat <= 0) {
+                showError('carat', 'Carat must be a positive number');
+                isValid = false;
+            }
+
+            const depth = parseFloat(document.getElementById('depth').value);
+            if (isNaN(depth) || depth <= 0 || depth > 100) {
+                showError('depth', 'Depth must be between 0 and 100');
+                isValid = false;
+            }
+
+            const table = parseFloat(document.getElementById('table').value);
+            if (isNaN(table) || table <= 0 || table > 100) {
+                showError('table', 'Table must be between 0 and 100');
+                isValid = false;
+            }
+
+            const x = parseFloat(document.getElementById('x').value);
+            const y = parseFloat(document.getElementById('y').value);
+            const z = parseFloat(document.getElementById('z').value);
+
+            if (isNaN(x) || x <= 0) {
+                showError('x', 'Length must be a positive number');
+                isValid = false;
+            }
+
+            if (isNaN(y) || y <= 0) {
+                showError('y', 'Width must be a positive number');
+                isValid = false;
+            }
+
+            if (isNaN(z) || z <= 0) {
+                showError('z', 'Height must be a positive number');
+                isValid = false;
+            }
+
+            if (!document.getElementById('cut').value) {
+                showError('cut', 'Please select a cut');
+                isValid = false;
+            }
+
+            if (!document.getElementById('color').value) {
+                showError('color', 'Please select a color');
+                isValid = false;
+            }
+
+            if (!document.getElementById('clarity').value) {
+                showError('clarity', 'Please select a clarity');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            // Collect form data
+            const data = {
+                carat: parseFloat(document.getElementById('carat').value),
+                cut: document.getElementById('cut').value,
+                color: document.getElementById('color').value,
+                clarity: document.getElementById('clarity').value,
+                depth: parseFloat(document.getElementById('depth').value),
+                table: parseFloat(document.getElementById('table').value),
+                x: parseFloat(document.getElementById('x').value),
+                y: parseFloat(document.getElementById('y').value),
+                z: parseFloat(document.getElementById('z').value)
+            };
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.classList.add('active');
+            resultBox.classList.remove('success', 'error');
+            resultBox.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Display success result
+                resultTitle.textContent = 'Predicted Price';
+                resultValue.textContent = '$' + result.prediction.toLocaleString();
+                resultBox.classList.add('success');
+                resultBox.style.display = 'block';
+
+            } catch (error) {
+                // Display error
+                resultTitle.textContent = 'Error';
+                resultValue.textContent = error.message || 'Failed to predict price. Please try again.';
+                resultBox.classList.add('error');
+                resultBox.style.display = 'block';
+            } finally {
+                // Reset loading state
+                submitBtn.disabled = false;
+                loading.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
+
