@@ -53,8 +53,10 @@ curl -X POST http://127.0.0.1:8000/predict \
 Example response:
 
 ```json
-{"prediction": 326}
+{"prediction": 377}
 ```
+
+The actual listed price for this stone is 326 US dollars.
 
 ## Project structure
 
