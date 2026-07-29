@@ -62,14 +62,14 @@ The actual listed price for this stone is 326 US dollars.
 
 ```
 DiamondPriceProject/
-├── SVMRegressor.ipynb      Data cleaning, training and evaluation
-├── app.py                  FastAPI application
-├── model_test.py           Loads the pickle and predicts on test.csv
-├── svm_model.pkl           Serialized model, scaler and encoders
-├── diamonds.csv            Source dataset
-├── test.csv                Scaled test features
-├── templates/index.html    Prediction form
-└── requirements.txt
+    SVMRegressor.ipynb      Data cleaning, training and evaluation
+    app.py                  FastAPI application
+    model_test.py           Loads the pickle and predicts on test.csv
+    svm_model.pkl           Serialized model, scaler and encoders
+    diamonds.csv            Source dataset
+    test.csv                Scaled test features
+    templates/index.html    Prediction form
+    requirements.txt
 ```
 
 ## Running locally
